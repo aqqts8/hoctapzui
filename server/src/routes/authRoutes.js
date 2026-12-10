@@ -9,7 +9,11 @@ import {
   verifyGoogleOnboardingToken,
 } from '../middleware/auth.js';
 import { createRateLimiter } from '../middleware/rateLimit.js';
-import { isSmtpConfigured, sendEmail } from '../services/emailService.js';
+import {
+  claimEmailRelayPayload,
+  isSmtpConfigured,
+  sendEmail,
+} from '../services/emailService.js';
 import {
   getGoogleClientId,
   verifyGoogleAccessToken,
@@ -29,12 +33,19 @@ function formatAuthUser(user, hasPassword) {
   };
 }
 
-function getClientBaseUrl() {
-  const first = (process.env.CLIENT_URL || 'http://localhost:5173')
+function getClientBaseUrl(req) {
+  const configured = (process.env.CLIENT_URL || 'http://localhost:5173')
     .split(',')
-    .map((s) => s.trim())
-    .find(Boolean);
-  return (first || 'http://localhost:5173').replace(/\/+$/, '');
+    .map((s) => s.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+
+  const reqOrigin = String(req?.headers?.origin || '').trim().replace(/\/+$/, '');
+  if (reqOrigin && configured.includes(reqOrigin)) {
+    return reqOrigin;
+  }
+
+  const httpsOrigin = configured.find((origin) => origin.startsWith('https://'));
+  return httpsOrigin || configured[0] || 'http://localhost:5173';
 }
 
 function getBcryptRounds() {
@@ -377,6 +388,23 @@ export function createAuthRouter({
   );
 
   router.post(
+    '/internal/email-relay/claim',
+    authLimiter,
+    asyncHandler(async (req, res) => {
+      res.setHeader('Cache-Control', 'no-store');
+      const payload = claimEmailRelayPayload(req.body?.relayId);
+      if (!payload) {
+        throw new AppError(
+          404,
+          'Relay token không hợp lệ hoặc đã hết hạn.',
+          'INVALID_RELAY_TOKEN'
+        );
+      }
+      return res.status(200).json({ ok: true, ...payload });
+    })
+  );
+
+  router.post(
     '/forgot-password',
     authLimiter,
     asyncHandler(async (req, res) => {
@@ -407,7 +435,7 @@ export function createAuthRouter({
     user.resetPasswordExpiresAt = new Date(Date.now() + RESET_TTL_MS);
     await user.save();
 
-    const resetUrl = `${getClientBaseUrl()}/reset-password?token=${encodeURIComponent(resetToken)}`;
+    const resetUrl = `${getClientBaseUrl(req)}/reset-password?token=${encodeURIComponent(resetToken)}`;
     const html = `
       <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #0F172A;">
         <h2>Đặt lại mật khẩu</h2>
