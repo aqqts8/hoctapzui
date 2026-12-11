@@ -9,6 +9,7 @@
     "dev": "node --watch src/server.js",
     "seed": "node seed.js",
     "seed:bank": "node seedBank.js",
+    "seed:rich": "node seeds/seedRichAtlas.js",
     "test": "node --test tests/*.test.js"
   },
   "dependencies": {
