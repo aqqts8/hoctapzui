@@ -1,0 +1,17 @@
+{
+  "name": "hoctapzui",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node scripts/run-local.mjs",
+    "dev": "node scripts/run-local.mjs",
+    "setup": "node scripts/run-local.mjs --setup-only",
+    "build": "npm --prefix client run build",
+    "test": "npm --prefix server test"
+  }
+}
+

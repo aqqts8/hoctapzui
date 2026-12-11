@@ -4,6 +4,7 @@ node_modules/
 .env.*.local
 dist/
 server/uploads/
+server/.local-mongo-data/
 .DS_Store
 *.log
 graphify-out/

@@ -22,6 +22,15 @@
 - **Nhập đề thông minh & Bảo mật thi trực tuyến:**
   - Hỗ trợ `.docx` (`mammoth` + `jszip`), `.xlsx`/`.csv` (`exceljs`), `.pdf` (`pdf-parse`), `.txt`/`.md`, `.json` và AI Gemini (`GEMINI_API_KEY`); hiển thị công thức KaTeX, chấm điểm tại Backend, khóa 1 phiên đăng nhập (Single Session), toàn màn hình và giám sát chuyển tab/cửa sổ.
 
+## Chạy trực tiếp khi tải về máy khác (Không cần cài MongoDB hay `.env`)
+
+Chỉ cần máy đã cài **Node.js (>= 18)**:
+
+- **Windows:** Nháy đúp chuột vào file `start-local.bat` (hoặc mở Terminal tại thư mục gốc và chạy `npm start`).
+- **macOS / Linux:** Chạy `./start-local.sh` hoặc `npm start`.
+
+Lần đầu chạy, hệ thống sẽ tự động cài `node_modules`, tạo `server/.env` mặc định nếu chưa có, khởi tạo MongoDB nhúng cục bộ (nếu máy chưa có MongoDB hoặc `MONGO_URI`), nạp sẵn dữ liệu mẫu 9 môn THPT và mở tại `http://localhost:5173`. Các tệp tải lên lưu cục bộ trong `server/uploads/`.
+
 ## Cấu hình API Key, Cloudinary & Email SMTP
 
 Xem hướng dẫn chi tiết từng bước cho người mới bắt đầu tại:

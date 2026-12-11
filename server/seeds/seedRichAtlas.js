@@ -1,7 +1,8 @@
 import 'dotenv/config';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import bcrypt from 'bcryptjs';
-import mongoose from 'mongoose';
-import { connectDB } from '../src/config/db.js';
+import { connectDB, disconnectDB } from '../src/config/db.js';
 import { User } from '../src/models/User.js';
 import { Class } from '../src/models/Class.js';
 import { Exam } from '../src/models/Exam.js';
@@ -538,11 +539,8 @@ async function ensureSubmissionsAndNotifications({ adminUser, teacherMap, studen
   return { addedSubmissions, addedNotifications };
 }
 
-async function run() {
-  await connectDB();
-  console.log('Đã kết nối MongoDB Atlas, bắt đầu đồng bộ và làm giàu dữ liệu...');
-
-  const removedE2e = await cleanStaleE2eExams();
+export async function seedRichDatabase({ cleanE2e = true } = {}) {
+  const removedE2e = cleanE2e ? await cleanStaleE2eExams() : 0;
   const passHash = await bcrypt.hash('123456', 10);
 
   const { adminUser, teacherMap } = await ensureAdminAndTeachers(passHash);
@@ -561,22 +559,40 @@ async function run() {
     students,
   });
 
-  console.log('Hoàn tất cập nhật MongoDB Atlas:');
-  console.log(`- Đã dọn dẹp đề E2E rác: ${removedE2e}`);
-  console.log(`- Câu hỏi chuẩn hệ thống (9 môn): ${bankSummary.totalSystem}`);
-  console.log(`- Câu hỏi cá nhân thêm mới: ${addedPersonal}`);
-  console.log(`- Tài liệu học tập thêm mới: ${addedMaterials}`);
-  console.log(`- Bộ đề công khai mới/đồng bộ: ${touchedExams.length}`);
-  console.log(`- Lượt nộp bài thêm mới (học sinh + khách): ${addedSubmissions}`);
-  console.log(`- Thông báo thêm mới: ${addedNotifications}`);
+  return {
+    removedE2e,
+    totalSystem: bankSummary.totalSystem,
+    addedPersonal,
+    addedMaterials,
+    touchedExams: touchedExams.length,
+    addedSubmissions,
+    addedNotifications,
+  };
 }
 
-run()
-  .catch((err) => {
-    console.error('Lỗi seedRichAtlas:', err);
-    process.exitCode = 1;
-  })
-  .finally(async () => {
-    await mongoose.disconnect();
-  });
+const isCliEntry =
+  process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
+
+if (isCliEntry) {
+  connectDB()
+    .then(async () => {
+      console.log('Đã kết nối cơ sở dữ liệu, bắt đầu đồng bộ và làm giàu dữ liệu...');
+      const stats = await seedRichDatabase({ cleanE2e: true });
+      console.log('Hoàn tất cập nhật dữ liệu:');
+      console.log(`- Đã dọn dẹp đề E2E rác: ${stats.removedE2e}`);
+      console.log(`- Câu hỏi chuẩn hệ thống (9 môn): ${stats.totalSystem}`);
+      console.log(`- Câu hỏi cá nhân thêm mới: ${stats.addedPersonal}`);
+      console.log(`- Tài liệu học tập thêm mới: ${stats.addedMaterials}`);
+      console.log(`- Bộ đề công khai mới/đồng bộ: ${stats.touchedExams}`);
+      console.log(`- Lượt nộp bài thêm mới (học sinh + khách): ${stats.addedSubmissions}`);
+      console.log(`- Thông báo thêm mới: ${stats.addedNotifications}`);
+    })
+    .catch((err) => {
+      console.error('Lỗi seedRichAtlas:', err);
+      process.exitCode = 1;
+    })
+    .finally(async () => {
+      await disconnectDB();
+    });
+}
 

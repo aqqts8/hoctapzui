@@ -1,11 +1,24 @@
+import crypto from 'node:crypto';
 import jwt from 'jsonwebtoken';
 import { User } from '../models/User.js';
 
-export function signAuthToken(user, sessionId = null) {
-  const secret = process.env.JWT_SECRET;
-  if (!secret) {
+let devFallbackJwtSecret = null;
+
+export function getJwtSecret() {
+  const configured = process.env.JWT_SECRET?.trim();
+  if (configured) return configured;
+  if (process.env.NODE_ENV === 'production') {
     throw new Error('JWT_SECRET chưa được cấu hình.');
   }
+  if (!devFallbackJwtSecret) {
+    devFallbackJwtSecret = crypto.randomBytes(32).toString('hex');
+    console.warn('[Auth] JWT_SECRET chưa được đặt — dùng khóa tạm thời cho phiên local dev.');
+  }
+  return devFallbackJwtSecret;
+}
+
+export function signAuthToken(user, sessionId = null) {
+  const secret = getJwtSecret();
   const payload = {
     userId: String(user._id),
     role: user.role,
@@ -15,10 +28,7 @@ export function signAuthToken(user, sessionId = null) {
 }
 
 export function signGoogleOnboardingToken({ sub, email }) {
-  const secret = process.env.JWT_SECRET;
-  if (!secret) {
-    throw new Error('JWT_SECRET chưa được cấu hình.');
-  }
+  const secret = getJwtSecret();
   return jwt.sign(
     {
       type: 'google_onboarding',
@@ -31,10 +41,9 @@ export function signGoogleOnboardingToken({ sub, email }) {
 }
 
 export function verifyGoogleOnboardingToken(token) {
-  const secret = process.env.JWT_SECRET;
-  if (!token || !secret) return null;
+  if (!token) return null;
   try {
-    const decoded = jwt.verify(String(token), secret, { algorithms: ['HS256'] });
+    const decoded = jwt.verify(String(token), getJwtSecret(), { algorithms: ['HS256'] });
     if (decoded?.type !== 'google_onboarding' || !decoded.sub || !decoded.email) {
       return null;
     }
@@ -48,10 +57,7 @@ export function verifyGoogleOnboardingToken(token) {
 }
 
 export function signGuestAttemptToken(attempt) {
-  const secret = process.env.JWT_SECRET;
-  if (!secret) {
-    throw new Error('JWT_SECRET chưa được cấu hình.');
-  }
+  const secret = getJwtSecret();
   return jwt.sign(
     {
       type: 'guest_attempt',
@@ -82,10 +88,9 @@ export function extractGuestAttemptToken(req) {
 }
 
 export function verifyGuestAttemptToken(token) {
-  const secret = process.env.JWT_SECRET;
-  if (!token || !secret) return null;
+  if (!token) return null;
   try {
-    const decoded = jwt.verify(token, secret, { algorithms: ['HS256'] });
+    const decoded = jwt.verify(token, getJwtSecret(), { algorithms: ['HS256'] });
     if (decoded?.type !== 'guest_attempt' || !decoded.attemptId || !decoded.examId) {
       return null;
     }
@@ -136,10 +141,7 @@ async function resolveBearerUser(req, { strict }) {
     };
   }
 
-  const secret = process.env.JWT_SECRET;
-  if (!secret) {
-    throw new Error('JWT_SECRET chưa được cấu hình.');
-  }
+  const secret = getJwtSecret();
 
   let decoded;
   try {
