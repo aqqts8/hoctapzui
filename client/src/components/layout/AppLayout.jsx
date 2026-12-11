@@ -19,7 +19,6 @@ import {
 import { notificationApi } from '../../api/notificationApi';
 import { useAuth } from '../../context/AuthContext';
 import { formatDateTime } from '../../utils/format';
-import { getHomeRouteForRole } from './ProtectedRoute';
 
 const TEACHER_NAV = [
   { to: '/teacher/classes', label: 'Lớp học', icon: GraduationCap },
@@ -214,7 +213,7 @@ export function AppLayout({ children }) {
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
             <Link
-              to={getHomeRouteForRole(user?.role)}
+              to="/"
               className="flex items-center gap-2.5 font-bold text-[#0F172A] truncate"
             >
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#1E6BF1] text-white shadow-xs">

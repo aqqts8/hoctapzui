@@ -57,9 +57,14 @@ export function LoginPage() {
     <div className="flex min-h-screen items-center justify-center bg-[#F4F7FC] px-4 py-8">
       <div className="w-full max-w-md rounded-2xl border border-[#E5EAF2] bg-white p-6 shadow-[0_4px_20px_rgba(15,23,42,0.05)] sm:p-8">
         <div className="mb-6 flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1E6BF1] text-white shadow-xs">
+          <Link
+            to="/"
+            title="Về trang chủ"
+            aria-label="Về trang chủ"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#1E6BF1] text-white shadow-xs hover:bg-[#1557CC] transition-colors"
+          >
             <BookOpenCheck className="h-5 w-5" aria-hidden="true" />
-          </div>
+          </Link>
           <div>
             <h1 className="text-xl font-semibold text-[#0F172A]">Đăng nhập</h1>
             <p className="text-sm text-[#475569]">hoctapzui</p>

@@ -476,6 +476,7 @@ test.describe.serial('hoctapzui - E2E Flows', () => {
     await expect(page.getByText('Cổng học tập & thi thử trực tuyến chuẩn THPT 2025')).toHaveCount(0);
     await expect(page.getByText('Thi thử không cần đăng nhập trước')).toHaveCount(0);
     await expect(page.getByText('Thiết kế tối ưu cho học sinh và giáo viên THPT')).toHaveCount(0);
+    await expect(page.getByText('Truy cập nhanh')).toHaveCount(0);
     await expect(
       page.getByRole('heading', { name: /Luyện đề thông minh, bứt phá điểm số mỗi ngày/i })
     ).toBeVisible();

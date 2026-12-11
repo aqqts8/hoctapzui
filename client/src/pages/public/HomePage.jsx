@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   BookOpenCheck,
-  ChevronRight,
   Clock,
   FileQuestion,
   Globe,
@@ -11,7 +10,6 @@ import {
   LogIn,
   Play,
   Search,
-  UserCheck,
   Users,
 } from 'lucide-react';
 import { examApi } from '../../api/examApi';
@@ -25,34 +23,9 @@ import { LoadingSkeleton } from '../../components/common/LoadingSkeleton';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { getHomeRouteForRole } from '../../components/layout/ProtectedRoute';
 
-const QUICK_ACCESS_ITEMS = [
-  {
-    title: 'Làm đề công khai',
-    subtitle: 'Chọn đề theo môn và làm bài ngay',
-    href: '#bai-kiem-tra',
-    icon: Globe,
-    iconBg: 'bg-emerald-50 text-emerald-600',
-  },
-  {
-    title: 'Học sinh vào lớp',
-    subtitle: 'Làm bài tập giáo viên giao & xem điểm',
-    to: '/login',
-    icon: GraduationCap,
-    iconBg: 'bg-[#EEF4FF] text-[#1E6BF1]',
-  },
-  {
-    title: 'Giáo viên quản lý',
-    subtitle: 'Tạo đề, quản lý lớp & chấm bài',
-    to: '/login',
-    icon: UserCheck,
-    iconBg: 'bg-amber-50 text-amber-600',
-  },
-];
-
 export function HomePage() {
   const { isAuthenticated, user } = useAuth();
   const [exams, setExams] = useState([]);
-  const [totalPublic, setTotalPublic] = useState(0);
   const [meta, setMeta] = useState({ subjects: [], grades: [] });
   const [subject, setSubject] = useState('all');
   const [grade, setGrade] = useState('all');
@@ -71,7 +44,6 @@ export function HomePage() {
         ...(search.trim() ? { search: search.trim() } : {}),
       });
       setExams(res?.exams || []);
-      setTotalPublic(res?.pagination?.total ?? (res?.exams || []).length);
       if (res?.meta) setMeta(res.meta);
     } catch (err) {
       setError(getApiErrorMessage(err, 'Không thể tải danh sách bài kiểm tra công khai.'));
@@ -144,8 +116,8 @@ export function HomePage() {
 
       {/* Compact Hero Section */}
       <section id="gioi-thieu" className="border-b border-[#E5EAF2] bg-white py-8 sm:py-12">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-8 px-4 sm:px-6 lg:grid-cols-12">
-          <div className="space-y-4 lg:col-span-7">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <div className="max-w-2xl space-y-4">
             <h1 className="text-2xl font-bold tracking-tight text-[#0F172A] sm:text-4xl lg:leading-[1.2]">
               Luyện đề thông minh,{' '}
               <span className="text-[#1E6BF1]">bứt phá điểm số mỗi ngày</span>
@@ -168,59 +140,6 @@ export function HomePage() {
                   {isAuthenticated && user ? 'Vào lớp học của tôi' : 'Đăng nhập lớp học'}
                 </Button>
               </Link>
-            </div>
-          </div>
-
-          <div className="lg:col-span-5">
-            <div className="rounded-2xl border border-[#E5EAF2] bg-[#F4F7FC] p-4 sm:p-5">
-              <div className="mb-3 flex items-center justify-between gap-2">
-                <p className="text-xs font-semibold uppercase tracking-wide text-[#475569]">
-                  Truy cập nhanh
-                </p>
-                <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
-                  {totalPublic > 0 ? `${totalPublic} đề công khai` : 'Mở công khai'}
-                </span>
-              </div>
-
-              <div className="space-y-2.5">
-                {QUICK_ACCESS_ITEMS.map((item) => {
-                  const Icon = item.icon;
-                  const targetUrl =
-                    item.to && isAuthenticated && user ? getHomeRouteForRole(user.role) : item.to;
-                  const content = (
-                    <>
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div
-                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${item.iconBg}`}
-                        >
-                          <Icon className="h-4 w-4" aria-hidden="true" />
-                        </div>
-                        <div className="min-w-0">
-                          <p className="text-sm font-semibold text-[#0F172A]">{item.title}</p>
-                          <p className="truncate text-xs text-[#64748B]">{item.subtitle}</p>
-                        </div>
-                      </div>
-                      <ChevronRight
-                        className="h-4 w-4 shrink-0 text-[#94A3B8] group-hover:text-[#1E6BF1] transition-colors"
-                        aria-hidden="true"
-                      />
-                    </>
-                  );
-
-                  const cardClass =
-                    'group flex items-center justify-between gap-3 rounded-xl border border-[#E5EAF2] bg-white px-3.5 py-2.5 transition-all hover:border-[#1E6BF1]/40 hover:shadow-xs';
-
-                  return item.href ? (
-                    <a key={item.title} href={item.href} className={cardClass}>
-                      {content}
-                    </a>
-                  ) : (
-                    <Link key={item.title} to={targetUrl} className={cardClass}>
-                      {content}
-                    </Link>
-                  );
-                })}
-              </div>
             </div>
           </div>
         </div>
